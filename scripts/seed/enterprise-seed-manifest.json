@@ -1,0 +1,114 @@
+{
+  "metadata": {
+    "generatedAt": "2026-08-29T07:23:43.371Z",
+    "version": "1.0.0-enterprise",
+    "volume": "High-Throughput Realistic SaaS Synthetic Graph"
+  },
+  "tenants": [
+    {
+      "id": "tenant_1",
+      "name": "Quantum Dynamics",
+      "slug": "quantum-dynamics",
+      "tier": "enterprise",
+      "mrr": 2490
+    },
+    {
+      "id": "tenant_2",
+      "name": "Aether Labs",
+      "slug": "aether-labs",
+      "tier": "pro",
+      "mrr": 4980
+    },
+    {
+      "id": "tenant_3",
+      "name": "Apex Logistics",
+      "slug": "apex-logistics",
+      "tier": "enterprise",
+      "mrr": 7470
+    },
+    {
+      "id": "tenant_4",
+      "name": "Starlight Bio",
+      "slug": "starlight-bio",
+      "tier": "pro",
+      "mrr": 9960
+    },
+    {
+      "id": "tenant_5",
+      "name": "Helios Energy",
+      "slug": "helios-energy",
+      "tier": "enterprise",
+      "mrr": 12450
+    },
+    {
+      "id": "tenant_6",
+      "name": "Vortex Robotics",
+      "slug": "vortex-robotics",
+      "tier": "pro",
+      "mrr": 14940
+    },
+    {
+      "id": "tenant_7",
+      "name": "Krypton Cyber",
+      "slug": "krypton-cyber",
+      "tier": "enterprise",
+      "mrr": 17430
+    },
+    {
+      "id": "tenant_8",
+      "name": "Horizon Cloud",
+      "slug": "horizon-cloud",
+      "tier": "pro",
+      "mrr": 19920
+    },
+    {
+      "id": "tenant_9",
+      "name": "Titan Infrastructure",
+      "slug": "titan-infrastructure",
+      "tier": "enterprise",
+      "mrr": 22410
+    },
+    {
+      "id": "tenant_10",
+      "name": "Nebula AI",
+      "slug": "nebula-ai",
+      "tier": "pro",
+      "mrr": 24900
+    }
+  ],
+  "departments": [
+    {
+      "id": "dept_1",
+      "name": "Engineering",
+      "code": "ENGI"
+    },
+    {
+      "id": "dept_2",
+      "name": "Product & Design",
+      "code": "PROD"
+    },
+    {
+      "id": "dept_3",
+      "name": "Sales & Marketing",
+      "code": "SALE"
+    },
+    {
+      "id": "dept_4",
+      "name": "Customer Success",
+      "code": "CUST"
+    },
+    {
+      "id": "dept_5",
+      "name": "Finance & Legal",
+      "code": "FINA"
+    },
+    {
+      "id": "dept_6",
+      "name": "People Ops",
+      "code": "PEOP"
+    }
+  ],
+  "leadsCount": 15000,
+  "tasksCount": 45000,
+  "auditEventsCount": 80000
+}
