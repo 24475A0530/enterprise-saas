@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>OmniScale Enterprise SaaS Console</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .tab-active {
+      background-color: var(--card);
+      color: var(--foreground);
+      border-color: var(--primary);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-0 m-0 font-sans min-h-screen flex">
+
+  <!-- Left Sidebar Navigation -->
+  <aside class="w-64 border-r border-[var(--border)] bg-[var(--sidebar)] flex flex-col justify-between flex-shrink-0 p-4">
+    <div>
+      <!-- Brand & Tenant Switcher -->
+      <div class="flex items-center gap-3 px-2 py-3 border-b border-[var(--border)] mb-4">
+        <div class="h-9 w-9 rounded-lg bg-emerald-600 flex items-center justify-center font-extrabold text-white text-base shadow-md shadow-emerald-900/30">
+          OS
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-bold text-[var(--foreground)] truncate">OmniScale Platform</div>
+          <select id="tenantSelect" onchange="switchTenant(this.value)" class="text-xs bg-transparent text-emerald-400 font-semibold cursor-pointer border-0 p-0 focus:outline-none">
+            <option value="acme-corp" class="bg-slate-900 text-white">Acme Corp (Enterprise)</option>
+            <option value="starlight-bio" class="bg-slate-900 text-white">Starlight Bio (Pro)</option>
+            <option value="apex-logistics" class="bg-slate-900 text-white">Apex Logistics (Enterprise)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="space-y-1 text-sm font-medium">
+        <button onclick="showTab('overview')" id="nav-overview" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left transition-colors tab-active text-emerald-400 font-semibold border-l-2 border-emerald-500">
+          <span>📊</span> Executive Overview
+        </button>
+        <button onclick="showTab('crm')" id="nav-crm" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] transition-colors">
+          <span>💼</span> CRM & Deals Pipeline
+        </button>
+        <button onclick="showTab('projects')" id="nav-projects" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] transition-colors">
+          <span>🚀</span> Agile Sprints & Tasks
+        </button>
+        <button onclick="showTab('hrms')" id="nav-hrms" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] transition-colors">
+          <span>👥</span> HRMS & Org Hierarchy
+        </button>
+        <button onclick="showTab('workflows')" id="nav-workflows" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] transition-colors">
+          <span>⚡</span> Workflow Automation
+        </button>
+        <button onclick="showTab('billing')" id="nav-billing" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] transition-colors">
+          <span>💳</span> Subscriptions & Metering
+        </button>
+        <button onclick="showTab('security')" id="nav-security" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] transition-colors">
+          <span>🔒</span> SIEM & Audit Logs
+        </button>
+      </nav>
+    </div>
+
+    <div class="border-t border-[var(--border)] pt-4">
+      <div class="flex items-center gap-3 px-2">
+        <div class="h-8 w-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-xs text-slate-300">
+          JD
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="text-xs font-semibold text-[var(--foreground)] truncate">John Doe</div>
+          <div class="text-[10px] text-[var(--muted-foreground)] truncate">admin@acme.internal</div>
+        </div>
+        <span class="h-2 w-2 rounded-full bg-emerald-500" title="Online & Isolated"></span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Viewport -->
+  <main class="flex-1 flex flex-col min-w-0 overflow-y-auto custom-scrollbar">
+    
+    <!-- Top Header -->
+    <header class="h-16 border-b border-[var(--border)] bg-[var(--card)] px-8 flex items-center justify-between flex-shrink-0">
+      <div class="flex items-center gap-3">
+        <span id="headerTitle" class="text-base font-bold text-[var(--foreground)]">Executive Command Center</span>
+        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          Tenant Isolation Active
+        </span>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <div class="relative">
+          <input type="text" placeholder="Global search (Cmd + K)..." class="w-64 px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder-[var(--muted-foreground)] focus:outline-none focus:border-emerald-500" />
+        </div>
+        <button onclick="triggerSimulatedAction()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow transition-colors">
+          + Quick Action
+        </button>
+      </div>
+    </header>
+
+    <!-- TAB 1: EXECUTIVE OVERVIEW -->
+    <section id="tab-overview" class="p-8 space-y-8">
+      <!-- Metric Cards Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="p-5 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-sm">
+          <div class="text-xs font-semibold text-[var(--muted-foreground)] uppercase">Monthly Recurring Revenue</div>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span class="text-2xl font-extrabold text-[var(--foreground)]">$124,500</span>
+            <span class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">+18.4%</span>
+          </div>
+          <div class="mt-2 text-[11px] text-[var(--muted-foreground)]">ARR Target: $1.85M &bull; Net Churn: 0.8%</div>
+        </div>
+
+        <div class="p-5 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-sm">
+          <div class="text-xs font-semibold text-[var(--muted-foreground)] uppercase">Active Tenant Users</div>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span class="text-2xl font-extrabold text-[var(--foreground)]">1,420</span>
+            <span class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">+12.1%</span>
+          </div>
+          <div class="mt-2 text-[11px] text-[var(--muted-foreground)]">84% Daily Active &bull; 99.98% Uptime</div>
+        </div>
+
+        <div class="p-5 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-sm">
+          <div class="text-xs font-semibold text-[var(--muted-foreground)] uppercase">Deal Pipeline Value</div>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span class="text-2xl font-extrabold text-[var(--foreground)]">$3,890,000</span>
+            <span class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">+24.8%</span>
+          </div>
+          <div class="mt-2 text-[11px] text-[var(--muted-foreground)]">42 Active Deals &bull; 34% Win Rate</div>
+        </div>
+
+        <div class="p-5 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-sm">
+          <div class="text-xs font-semibold text-[var(--muted-foreground)] uppercase">Automation Execution SLA</div>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span class="text-2xl font-extrabold text-[var(--foreground)]">38ms</span>
+            <span class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">Optimal</span>
+          </div>
+          <div class="mt-2 text-[11px] text-[var(--muted-foreground)]">94,200 runs/mo &bull; 0 Failures</div>
+        </div>
+      </div>
+
+      <!-- Live Chart & Activity Feed -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- SVG Area Chart -->
+        <div class="lg:col-span-2 p-6 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm font-bold text-[var(--foreground)]">Revenue Trajectory & Expansion (MRR)</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">Multi-tenant subscription expansion over last 6 months</p>
+            </div>
+            <span class="text-xs font-mono text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded">Growth: +148% YoY</span>
+          </div>
+
+          <div class="h-56 w-full relative pt-4">
+            <svg class="w-full h-full overflow-visible" viewBox="0 0 500 150">
+              <defs>
+                <linearGradient id="chartGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#10b981" stop-opacity="0.3"/>
+                  <stop offset="100%" stop-color="#10b981" stop-opacity="0.0"/>
+                </linearGradient>
+              </defs>
+              <line x1="0" y1="120" x2="500" y2="120" stroke="rgba(148, 163, 184, 0.1)" stroke-dasharray="3 3"/>
+              <line x1="0" y1="70" x2="500" y2="70" stroke="rgba(148, 163, 184, 0.1)" stroke-dasharray="3 3"/>
+              <line x1="0" y1="20" x2="500" y2="20" stroke="rgba(148, 163, 184, 0.1)" stroke-dasharray="3 3"/>
+              
+              <!-- Fill -->
+              <polygon points="0,130 0,110 100,95 200,80 300,55 400,35 500,15 500,130" fill="url(#chartGrad)"/>
+              <!-- Line -->
+              <polyline points="0,110 100,95 200,80 300,55 400,35 500,15" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+              <!-- Data Points -->
+              <circle cx="0" cy="110" r="4" fill="#10b981"/>
+              <circle cx="100" cy="95" r="4" fill="#10b981"/>
+              <circle cx="200" cy="80" r="4" fill="#10b981"/>
+              <circle cx="300" cy="55" r="4" fill="#10b981"/>
+              <circle cx="400" cy="35" r="4" fill="#10b981"/>
+              <circle cx="500" cy="15" r="4" fill="#10b981"/>
+            </svg>
+            <div class="flex justify-between text-[11px] text-[var(--muted-foreground)] font-mono mt-2">
+              <span>Nov</span><span>Dec</span><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live SIEM Activity Feed -->
+        <div class="p-6 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-[var(--foreground)] mb-1">Live Multi-Tenant Stream</h3>
+            <p class="text-xs text-[var(--muted-foreground)] mb-4">Real-time domain telemetry</p>
+            <div id="liveActivityFeed" class="space-y-3 text-xs font-mono">
+              <div class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)]">
+                <span class="text-emerald-400 font-bold">[CRM]</span> Deal 'Global FinTech' moved to Won ($280k)
+              </div>
+              <div class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)]">
+                <span class="text-blue-400 font-bold">[WORKFLOW]</span> Webhook dispatched to Slack channel (22ms)
+              </div>
+              <div class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)]">
+                <span class="text-amber-400 font-bold">[HRMS]</span> Leave approved for Principal Architect
+              </div>
+            </div>
+          </div>
+          <button onclick="addSimulatedLog()" class="w-full mt-4 py-2 rounded-lg bg-[var(--background)] hover:bg-[var(--card)] border border-[var(--border)] text-xs font-semibold text-[var(--foreground)] transition-colors">
+            + Simulate New Event
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CRM & DEALS PIPELINE -->
+    <section id="tab-crm" class="p-8 hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-[var(--foreground)]">Enterprise Sales Pipeline</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Interactive multi-stage deal tracking and conversion funnel</p>
+        </div>
+        <button onclick="addDeal()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow">
+          + Add Deal
+        </button>
+      </div>
+
+      <!-- Kanban Pipeline Columns -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
+        <!-- Stage 1: Discovery -->
+        <div class="p-4 rounded-xl border border-[var(--border)] bg-[var(--card)]">
+          <div class="flex items-center justify-between border-b border-[var(--border)] pb-2 mb-3">
+            <span class="text-xs font-bold uppercase text-[var(--muted-foreground)]">1. Discovery (20%)</span>
+            <span id="badge-stage-discovery" class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">2</span>
+          </div>
+          <div id="col-discovery" class="space-y-3">
+            <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)] shadow-sm">
+              <div class="text-xs font-bold text-[var(--foreground)]">Quantum Robotics & AI</div>
+              <div class="text-xs font-extrabold text-emerald-400 mt-1">$120,000</div>
+              <div class="flex items-center justify-between text-[10px] text-[var(--muted-foreground)] mt-2">
+                <span>Account: Quantum Inc</span>
+                <button onclick="moveDeal(this, 'col-qualification')" class="text-emerald-400 hover:underline">Advance &rarr;</button>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)] shadow-sm">
+              <div class="text-xs font-bold text-[var(--foreground)]">Apex Logistics Cloud Hub</div>
+              <div class="text-xs font-extrabold text-emerald-400 mt-1">$85,000</div>
+              <div class="flex items-center justify-between text-[10px] text-[var(--muted-foreground)] mt-2">
+                <span>Account: Apex Ltd</span>
+                <button onclick="moveDeal(this, 'col-qualification')" class="text-emerald-400 hover:underline">Advance &rarr;</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stage 2: Qualification -->
+        <div class="p-4 rounded-xl border border-[var(--border)] bg-[var(--card)]">
+          <div class="flex items-center justify-between border-b border-[var(--border)] pb-2 mb-3">
+            <span class="text-xs font-bold uppercase text-[var(--muted-foreground)]">2. Qualification (50%)</span>
+            <span id="badge-stage-qualification" class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">1</span>
+          </div>
+          <div id="col-qualification" class="space-y-3">
+            <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)] shadow-sm">
+              <div class="text-xs font-bold text-[var(--foreground)]">Starlight Biotech SaaS</div>
+              <div class="text-xs font-extrabold text-emerald-400 mt-1">$340,000</div>
+              <div class="flex items-center justify-between text-[10px] text-[var(--muted-foreground)] mt-2">
+                <span>Account: Starlight Labs</span>
+                <button onclick="moveDeal(this, 'col-proposal')" class="text-emerald-400 hover:underline">Advance &rarr;</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stage 3: Proposal -->
+        <div class="p-4 rounded-xl border border-[var(--border)] bg-[var(--card)]">
+          <div class="flex items-center justify-between border-b border-[var(--border)] pb-2 mb-3">
+            <span class="text-xs font-bold uppercase text-[var(--muted-foreground)]">3. Proposal (75%)</span>
+            <span id="badge-stage-proposal" class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">1</span>
+          </div>
+          <div id="col-proposal" class="space-y-3">
+            <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)] shadow-sm">
+              <div class="text-xs font-bold text-[var(--foreground)]">Helios Energy Grid Migration</div>
+              <div class="text-xs font-extrabold text-emerald-400 mt-1">$450,000</div>
+              <div class="flex items-center justify-between text-[10px] text-[var(--muted-foreground)] mt-2">
+                <span>Account: Helios Corp</span>
+                <button onclick="moveDeal(this, 'col-won')" class="text-emerald-400 hover:underline">Win Deal &rarr;</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stage 4: Closed Won -->
+        <div class="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5">
+          <div class="flex items-center justify-between border-b border-emerald-500/20 pb-2 mb-3">
+            <span class="text-xs font-bold uppercase text-emerald-400">4. Closed Won (100%)</span>
+            <span id="badge-stage-won" class="text-xs px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 font-mono">1</span>
+          </div>
+          <div id="col-won" class="space-y-3">
+            <div class="p-3.5 rounded-lg bg-[var(--card)] border border-emerald-500/30 shadow-sm">
+              <div class="text-xs font-bold text-[var(--foreground)]">Titan Infrastructure Scale</div>
+              <div class="text-xs font-extrabold text-emerald-400 mt-1">$950,000</div>
+              <div class="text-[10px] text-emerald-300 mt-2 font-mono">✓ Signed Enterprise Contract</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AGILE SPRINTS & TASKS -->
+    <section id="tab-projects" class="p-8 hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-[var(--foreground)]">Sprint 24: Core Operations Horizon</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Active Sprint &bull; 34 Story Points &bull; 92% Complete</p>
+        </div>
+        <button onclick="addTask()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow">
+          + Create Task
+        </button>
+      </div>
+
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden shadow-sm">
+        <table class="w-full text-left text-xs text-[var(--foreground)]">
+          <thead class="bg-[var(--background)] uppercase text-[10px] text-[var(--muted-foreground)] border-b border-[var(--border)]">
+            <tr>
+              <th class="p-4">Key</th>
+              <th class="p-4">Task Description</th>
+              <th class="p-4">Priority</th>
+              <th class="p-4">Assignee</th>
+              <th class="p-4">Story Points</th>
+              <th class="p-4">Status</th>
+            </tr>
+          </thead>
+          <tbody id="taskTableBody" class="divide-y divide-[var(--border)] font-medium">
+            <tr class="hover:bg-[var(--background)]">
+              <td class="p-4 font-mono text-emerald-400">OPS-101</td>
+              <td class="p-4 font-semibold text-white">Implement Row-Level Security AsyncLocalStorage interceptors</td>
+              <td class="p-4"><span class="px-2 py-0.5 rounded text-[10px] bg-rose-500/10 text-rose-400 border border-rose-500/20 font-semibold">CRITICAL</span></td>
+              <td class="p-4">Alex Chen</td>
+              <td class="p-4 font-mono">8 pts</td>
+              <td class="p-4"><span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold">COMPLETED</span></td>
+            </tr>
+            <tr class="hover:bg-[var(--background)]">
+              <td class="p-4 font-mono text-emerald-400">OPS-102</td>
+              <td class="p-4 font-semibold text-white">Dynamic Holt-Winters MRR forecasting mathematical engine</td>
+              <td class="p-4"><span class="px-2 py-0.5 rounded text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/20 font-semibold">HIGH</span></td>
+              <td class="p-4">Sarah Connor</td>
+              <td class="p-4 font-mono">5 pts</td>
+              <td class="p-4"><span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold">COMPLETED</span></td>
+            </tr>
+            <tr class="hover:bg-[var(--background)]">
+              <td class="p-4 font-mono text-emerald-400">OPS-103</td>
+              <td class="p-4 font-semibold text-white">BullMQ distributed webhook queue with exponential backoff</td>
+              <td class="p-4"><span class="px-2 py-0.5 rounded text-[10px] bg-blue-500/10 text-blue-400 border border-blue-500/20 font-semibold">MEDIUM</span></td>
+              <td class="p-4">John Doe</td>
+              <td class="p-4 font-mono">5 pts</td>
+              <td class="p-4"><span class="px-2 py-0.5 rounded text-[10px] bg-blue-500/10 text-blue-400 border border-blue-500/20 font-semibold">IN PROGRESS</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: HRMS & ORG HIERARCHY -->
+    <section id="tab-hrms" class="p-8 hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-[var(--foreground)]">Organization Hierarchy & Departments</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Interactive corporate structure tree & approval workflows</p>
+        </div>
+      </div>
+
+      <div class="p-6 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-sm">
+        <div class="flex flex-col items-center space-y-6">
+          <!-- CEO -->
+          <div class="p-4 rounded-xl border-2 border-emerald-500/50 bg-[var(--background)] text-center w-64 shadow-md">
+            <div class="h-10 w-10 mx-auto rounded-full bg-emerald-600 flex items-center justify-center font-bold text-white mb-2">ER</div>
+            <div class="text-xs font-bold text-[var(--foreground)]">Elena Rostova</div>
+            <div class="text-[10px] text-emerald-400 font-semibold">Chief Executive Officer</div>
+          </div>
+
+          <div class="h-6 w-0.5 bg-slate-700"></div>
+
+          <!-- Exec Tier -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-3xl">
+            <div class="p-4 rounded-xl border border-[var(--border)] bg-[var(--background)] text-center shadow-sm">
+              <div class="h-8 w-8 mx-auto rounded-full bg-blue-600 flex items-center justify-center font-bold text-white mb-2 text-xs">MK</div>
+              <div class="text-xs font-bold text-[var(--foreground)]">Marcus Kane</div>
+              <div class="text-[10px] text-blue-400 font-semibold">VP of Engineering</div>
+              <div class="mt-2 text-[10px] text-[var(--muted-foreground)]">38 Engineers</div>
+            </div>
+
+            <div class="p-4 rounded-xl border border-[var(--border)] bg-[var(--background)] text-center shadow-sm">
+              <div class="h-8 w-8 mx-auto rounded-full bg-purple-600 flex items-center justify-center font-bold text-white mb-2 text-xs">SC</div>
+              <div class="text-xs font-bold text-[var(--foreground)]">Sophia Chen</div>
+              <div class="text-[10px] text-purple-400 font-semibold">Chief Revenue Officer</div>
+              <div class="mt-2 text-[10px] text-[var(--muted-foreground)]">24 Sales & Marketing</div>
+            </div>
+
+            <div class="p-4 rounded-xl border border-[var(--border)] bg-[var(--background)] text-center shadow-sm">
+              <div class="h-8 w-8 mx-auto rounded-full bg-amber-600 flex items-center justify-center font-bold text-white mb-2 text-xs">DW</div>
+              <div class="text-xs font-bold text-[var(--foreground)]">David Wallace</div>
+              <div class="text-[10px] text-amber-400 font-semibold">Head of People Ops</div>
+              <div class="mt-2 text-[10px] text-[var(--muted-foreground)]">8 HR Specialists</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: WORKFLOW AUTOMATION -->
+    <section id="tab-workflows" class="p-8 hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-[var(--foreground)]">Visual Workflow Automation Engine</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Event triggers, rule evaluation, and webhook sinks</p>
+        </div>
+        <button onclick="testWorkflowExecution()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow">
+          ▶ Test Run Workflow
+        </button>
+      </div>
+
+      <!-- Node Graph Flow -->
+      <div class="p-8 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-sm">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4 max-w-4xl mx-auto">
+          <!-- Node 1: Trigger -->
+          <div class="p-4 rounded-xl border border-emerald-500/40 bg-[var(--background)] w-56 text-center">
+            <div class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider mb-1">⚡ Trigger Event</div>
+            <div class="text-xs font-bold text-[var(--foreground)]">Deal.Status = WON</div>
+            <div class="text-[10px] text-[var(--muted-foreground)] mt-1">Source: CRM Engine</div>
+          </div>
+
+          <div class="text-slate-600 font-bold text-lg">&rarr;</div>
+
+          <!-- Node 2: Filter Condition -->
+          <div class="p-4 rounded-xl border border-blue-500/40 bg-[var(--background)] w-56 text-center">
+            <div class="text-[10px] font-bold text-blue-400 uppercase tracking-wider mb-1">🔍 Rule Evaluator</div>
+            <div class="text-xs font-bold text-[var(--foreground)]">Value &ge; $100,000</div>
+            <div class="text-[10px] text-[var(--muted-foreground)] mt-1">Condition: True</div>
+          </div>
+
+          <div class="text-slate-600 font-bold text-lg">&rarr;</div>
+
+          <!-- Node 3: Action Sink -->
+          <div class="p-4 rounded-xl border border-purple-500/40 bg-[var(--background)] w-56 text-center">
+            <div class="text-[10px] font-bold text-purple-400 uppercase tracking-wider mb-1">🚀 Action Sink</div>
+            <div class="text-xs font-bold text-[var(--foreground)]">Post Slack + Invoice</div>
+            <div class="text-[10px] text-[var(--muted-foreground)] mt-1">Target: #enterprise-wins</div>
+          </div>
+        </div>
+
+        <div id="workflowStatusLog" class="mt-8 p-4 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs text-slate-300">
+          [System Ready] Workflow state machine active. Click 'Test Run Workflow' to simulate state execution.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: BILLING & SUBSCRIPTIONS -->
+    <section id="tab-billing" class="p-8 hidden space-y-6">
+      <div>
+        <h2 class="text-xl font-bold text-[var(--foreground)]">Enterprise Subscriptions & Metered Billing</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">Tier management, seat quotas, and Stripe invoice ledger</p>
+      </div>
+
+      <!-- Plan Tiers -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="p-6 rounded-xl border border-[var(--border)] bg-[var(--card)]">
+          <div class="text-xs font-bold uppercase text-[var(--muted-foreground)]">Starter Tier</div>
+          <div class="text-2xl font-extrabold text-[var(--foreground)] mt-2">$49<span class="text-xs font-normal text-[var(--muted-foreground)]">/mo</span></div>
+          <p class="text-xs text-[var(--muted-foreground)] mt-2">Up to 10 seats &bull; Basic Workflows</p>
+        </div>
+
+        <div class="p-6 rounded-xl border border-[var(--border)] bg-[var(--card)]">
+          <div class="text-xs font-bold uppercase text-[var(--muted-foreground)]">Pro Tier</div>
+          <div class="text-2xl font-extrabold text-[var(--foreground)] mt-2">$199<span class="text-xs font-normal text-[var(--muted-foreground)]">/mo</span></div>
+          <p class="text-xs text-[var(--muted-foreground)] mt-2">Up to 50 seats &bull; Full CRM & BI</p>
+        </div>
+
+        <div class="p-6 rounded-xl border-2 border-emerald-500 bg-emerald-500/5 shadow-lg shadow-emerald-950/20">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase text-emerald-400">Enterprise Ultra (Current)</span>
+            <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-800 font-bold">Active</span>
+          </div>
+          <div class="text-2xl font-extrabold text-[var(--foreground)] mt-2">$999<span class="text-xs font-normal text-[var(--muted-foreground)]">/mo</span></div>
+          <p class="text-xs text-[var(--muted-foreground)] mt-2">Unlimited Seats &bull; SAML SSO &bull; Custom SLA</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: SECURITY & SIEM AUDIT LOGS -->
+    <section id="tab-security" class="p-8 hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-[var(--foreground)]">Immutable SIEM Cryptographic Audit Trail</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">SHA-256 Merkle tree verification & SOC-2 compliance records</p>
+        </div>
+        <button onclick="generateNewApiKey()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow">
+          + Generate Scoped API Key
+        </button>
+      </div>
+
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-sm">
+        <h3 class="text-sm font-bold text-[var(--foreground)] mb-4">Audit Trail Logs</h3>
+        <div class="space-y-2 font-mono text-xs">
+          <div class="p-3 rounded bg-[var(--background)] border border-[var(--border)] flex justify-between items-center">
+            <span>[2026-08-29 12:45:10 UTC] <strong class="text-emerald-400">USER_LOGIN_SUCCESS</strong> &bull; actor=john.doe@acme.corp &bull; ip=192.168.1.42 &bull; 2FA=Enforced</span>
+            <span class="text-[10px] text-slate-500">Hash: 8f92...3b1e</span>
+          </div>
+          <div class="p-3 rounded bg-[var(--background)] border border-[var(--border)] flex justify-between items-center">
+            <span>[2026-08-29 12:48:22 UTC] <strong class="text-blue-400">ROLE_PERMISSION_EVAL</strong> &bull; role=TenantAdmin &bull; action=iam:users:manage &bull; effect=ALLOW</span>
+            <span class="text-[10px] text-slate-500">Hash: 4a21...9c87</span>
+          </div>
+          <div class="p-3 rounded bg-[var(--background)] border border-[var(--border)] flex justify-between items-center">
+            <span>[2026-08-29 12:51:04 UTC] <strong class="text-purple-400">API_KEY_CREATED</strong> &bull; prefix=omni_live_8a92... &bull; scopes=[crm:read, projects:write]</span>
+            <span class="text-[10px] text-slate-500">Hash: 11d3...aa50</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    function showTab(tabName) {
+      const tabs = ['overview', 'crm', 'projects', 'hrms', 'workflows', 'billing', 'security'];
+      tabs.forEach(t => {
+        const el = document.getElementById('tab-' + t);
+        const nav = document.getElementById('nav-' + t);
+        if (el) el.classList.add('hidden');
+        if (nav) {
+          nav.classList.remove('tab-active', 'text-emerald-400', 'font-semibold', 'border-l-2', 'border-emerald-500');
+          nav.classList.add('text-[var(--muted-foreground)]');
+        }
+      });
+
+      const activeEl = document.getElementById('tab-' + tabName);
+      const activeNav = document.getElementById('nav-' + tabName);
+      if (activeEl) activeEl.classList.remove('hidden');
+      if (activeNav) {
+        activeNav.classList.add('tab-active', 'text-emerald-400', 'font-semibold', 'border-l-2', 'border-emerald-500');
+        activeNav.classList.remove('text-[var(--muted-foreground)]');
+      }
+
+      const titles = {
+        overview: 'Executive Command Center',
+        crm: 'CRM & Deals Pipeline',
+        projects: 'Agile Sprints & Task Board',
+        hrms: 'HRMS & Org Directory',
+        workflows: 'Workflow Automation Engine',
+        billing: 'Subscriptions & Metered Billing',
+        security: 'SIEM & Audit Logging'
+      };
+      document.getElementById('headerTitle').innerText = titles[tabName] || 'Enterprise Dashboard';
+    }
+
+    function switchTenant(tenantSlug) {
+      alert(`Switched tenant context to: ${tenantSlug}\nRow-Level Data Context updated.`);
+    }
+
+    function moveDeal(button, targetColId) {
+      const card = button.closest('.p-3\\.5');
+      const targetCol = document.getElementById(targetColId);
+      if (card && targetCol) {
+        targetCol.appendChild(card);
+        if (targetColId === 'col-won') {
+          button.parentElement.innerHTML = '<span class="text-[10px] text-emerald-400 font-bold font-mono">✓ Won Deal!</span>';
+        }
+      }
+    }
+
+    function addDeal() {
+      const name = prompt("Enter Deal Title:", "Enterprise Cloud Transformation");
+      const val = prompt("Enter Value ($):", "250,000");
+      if (name && val) {
+        const col = document.getElementById('col-discovery');
+        const newCard = document.createElement('div');
+        newCard.className = "p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)] shadow-sm";
+        newCard.innerHTML = `
+          <div class="text-xs font-bold text-[var(--foreground)]">${name}</div>
+          <div class="text-xs font-extrabold text-emerald-400 mt-1">$${val}</div>
+          <div class="flex items-center justify-between text-[10px] text-[var(--muted-foreground)] mt-2">
+            <span>Account: Acme Partner</span>
+            <button onclick="moveDeal(this, 'col-qualification')" class="text-emerald-400 hover:underline">Advance &rarr;</button>
+          </div>
+        `;
+        col.appendChild(newCard);
+      }
+    }
+
+    function addTask() {
+      const desc = prompt("Enter Task Title:", "Integrate MinIO S3 Object Storage adapter");
+      if (desc) {
+        const tbody = document.getElementById('taskTableBody');
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-[var(--background)]";
+        tr.innerHTML = `
+          <td class="p-4 font-mono text-emerald-400">OPS-${Math.floor(Math.random() * 800 + 200)}</td>
+          <td class="p-4 font-semibold text-white">${desc}</td>
+          <td class="p-4"><span class="px-2 py-0.5 rounded text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/20 font-semibold">HIGH</span></td>
+          <td class="p-4">John Doe</td>
+          <td class="p-4 font-mono">5 pts</td>
+          <td class="p-4"><span class="px-2 py-0.5 rounded text-[10px] bg-blue-500/10 text-blue-400 border border-blue-500/20 font-semibold">TODO</span></td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function testWorkflowExecution() {
+      const log = document.getElementById('workflowStatusLog');
+      log.innerHTML = `<span class="text-emerald-400">[EXECUTION START]</span> Event: deal.won &bull; TraceID: trace_${Date.now()}<br/>
+      &bull; Condition check: deal.value ($950,000) &gt;= $100,000 &rarr; <span class="text-emerald-300 font-bold">MATCHED (TRUE)</span><br/>
+      &bull; Action 1: Dispatched webhook payload to https://hooks.slack.com/services/... (Status: 200 OK, 32ms)<br/>
+      &bull; Action 2: Generated Stripe Invoice line item &bull; Status: <span class="text-emerald-400 font-bold">SUCCESS (Execution Finished in 42ms)</span>`;
+    }
+
+    function addSimulatedLog() {
+      const feed = document.getElementById('liveActivityFeed');
+      const div = document.createElement('div');
+      div.className = "p-2.5 rounded bg-[var(--background)] border border-[var(--border)]";
+      div.innerHTML = `<span class="text-purple-400 font-bold">[SECURITY]</span> API Key rotated for service: GatewayIngress (12ms)`;
+      feed.insertBefore(div, feed.firstChild);
+    }
+
+    function generateNewApiKey() {
+      const key = "omni_live_" + Math.random().toString(36).substring(2, 18) + Math.random().toString(36).substring(2, 18);
+      prompt("New Scoped API Key generated (SHA-256 Hash stored):", key);
+    }
+  </script>
+</body>
+</html>
