@@ -1,0 +1,17 @@
+{
+  "name": "@enterprise/sdk",
+  "version": "1.0.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {
+    "axios": "^1.7.7"
+  },
+  "devDependencies": {
+    "@enterprise/config": "*",
+    "typescript": "^5.6.3"
+  }
+}
