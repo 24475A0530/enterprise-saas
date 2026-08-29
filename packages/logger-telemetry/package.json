@@ -1,0 +1,17 @@
+{
+  "name": "@enterprise/logger-telemetry",
+  "version": "1.0.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {
+    "winston": "^3.15.0"
+  },
+  "devDependencies": {
+    "@enterprise/config": "*",
+    "typescript": "^5.6.3"
+  }
+}

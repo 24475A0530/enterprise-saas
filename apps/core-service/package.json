@@ -1,0 +1,26 @@
+{
+  "name": "@enterprise/core-service",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "express": "^4.21.1",
+    "cors": "^2.8.5",
+    "helmet": "^8.0.0",
+    "dotenv": "^16.4.5",
+    "@enterprise/database": "*",
+    "@enterprise/auth": "*",
+    "@enterprise/logger-telemetry": "*"
+  },
+  "devDependencies": {
+    "@enterprise/config": "*",
+    "@types/express": "^5.0.0",
+    "@types/cors": "^2.8.17",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.6.3"
+  }
+}
